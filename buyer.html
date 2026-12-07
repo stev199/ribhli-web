@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ربحي — اطلب الآن</title>
+<style>
+:root{
+  --green:#0E7A4F;--green-dark:#095C3B;--green-light:#DCF2E7;
+  --amber:#F5A623;--bg:#FBFBF9;--card:#fff;--ink:#1A1C1A;--ink-2:#5A615A;
+  --line:#E4E6E1;--danger:#C62F2F;--radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Cairo","Tajawal","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;gap:10px;padding:12px 0}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
+.brand{font-weight:800;font-size:18px}
+.brand small{display:block;font-weight:600;color:var(--ink-2);font-size:11px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:14px}
+.media{background:linear-gradient(135deg,var(--green-light),#fff);border-radius:var(--radius);height:200px;display:grid;place-items:center;margin-bottom:14px;position:relative}
+.media .icon{font-size:56px}
+.tag{position:absolute;top:10px;inset-inline-end:10px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:3px 9px;border-radius:999px}
+h1{font-size:19px;font-weight:800;margin-bottom:6px}
+.desc{color:var(--ink-2);font-size:14px;margin-bottom:14px}
+.price{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+.price .amount{font-size:32px;font-weight:900;color:var(--green)}
+.price .unit{color:var(--ink-2);font-size:14px}
+.cod{font-size:13px;color:var(--ink-2);margin-bottom:16px}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:15px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--green);outline-offset:-1px}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.total{display:flex;justify-content:space-between;align-items:center;background:var(--green-light);border-radius:12px;padding:14px 16px;margin:16px 0;font-weight:800}
+.total .amount{color:var(--green-dark);font-size:22px}
+.btn{display:block;width:100%;padding:16px;border:0;border-radius:14px;background:var(--green);color:#fff;font:inherit;font-size:17px;font-weight:800;cursor:pointer;transition:transform .1s ease,background .2s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{background:var(--line);color:var(--ink-2);cursor:not-allowed}
+.btn.whatsapp{background:#1FA855;margin-top:10px}
+.err{background:#FDE8E8;color:var(--danger);border-radius:10px;padding:10px 14px;font-size:13px;margin-top:12px;display:none}
+.ok-box{text-align:center;padding:34px 20px}
+.ok-box .big{font-size:60px;margin-bottom:10px}
+.ok-box h2{font-size:20px;margin-bottom:8px}
+.ok-box p{color:var(--ink-2);font-size:14px}
+.trust{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--ink-2);margin:18px 0 6px;flex-wrap:wrap}
+.trust span{display:flex;align-items:center;gap:5px}
+.skeleton{background:linear-gradient(90deg,var(--line) 25%,#f2f4f0 50%,var(--line) 75%);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:10px}
+@keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.steps{display:flex;gap:6px;margin:14px 0}
+.steps div{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.steps div.on{background:var(--green)}
+.hidden{display:none}
+footer{text-align:center;color:var(--ink-2);font-size:12px;padding:16px 0 28px}
+
+/* ═══ phase-3: mini-store + reels ═══ */
+.store-head{display:flex;align-items:center;gap:12px;margin:8px 0 14px}
+.store-avatar{width:54px;height:54px;border-radius:16px;background:var(--green-light);display:grid;place-items:center;font-size:26px}
+.store-name{font-weight:800;font-size:17px}
+.store-tag{color:var(--ink-2);font-size:13px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.badge{font-size:11px;background:var(--green-light);color:var(--green-dark);padding:2px 9px;border-radius:999px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;text-decoration:none;color:inherit;display:block}
+.tile .ph{height:110px;background:linear-gradient(135deg,var(--green-light),#fff);display:grid;place-items:center;font-size:34px;position:relative}
+.tile .ph .vtag{position:absolute;bottom:6px;inset-inline-start:6px;background:rgba(0,0,0,.55);color:#fff;font-size:10px;padding:2px 7px;border-radius:999px}
+.tile .b{padding:10px 11px 12px}
+.tile .n{font-size:13px;font-weight:700;line-height:1.45;height:2.9em;overflow:hidden;margin-bottom:6px}
+.tile .p{font-weight:900;color:var(--green);font-size:16px}
+.share-row{display:flex;gap:10px;margin:4px 0 12px}
+.share-row .btn{padding:13px;font-size:15px}
+.share-row .btn.ghost{background:#fff;color:var(--green-dark);border:2px solid var(--green-light)}
+.reel{position:relative;border-radius:var(--radius);overflow:hidden;background:#111;aspect-ratio:9/14;max-height:72vh;margin:0 auto 14px;width:100%;max-width:420px}
+.reel .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:52px;background:linear-gradient(180deg,#134a33,#0a2b1d)}
+.reel .cap{position:absolute;bottom:0;inset-inline:0;padding:14px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.75));color:#fff}
+.reel .cap .n{font-weight:800;font-size:15px;margin-bottom:3px}
+.reel .cap .p{font-size:14px;color:#7ee2b8;font-weight:800}
+.reel .cap .s{font-size:12px;opacity:.85}
+.reel .open{position:absolute;top:10px;inset-inline-end:10px;background:rgba(0,0,0,.5);color:#fff;border:0;border-radius:999px;padding:7px 13px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+@media(max-width:380px){.grid{grid-template-columns:1fr 1fr;gap:9px}.tile .ph{height:92px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">ر</div>
+    <div class="brand">ربحي<small>الدفع عند الاستلام — كل الولايات</small></div>
+  </header>
+
+  <!-- ══════ PAGE 1: product (tracked link /l/:slug) ══════ -->
+  <main id="page-product">
+    <div class="media"><span class="icon">🧕</span><span class="tag">فيديو ✓</span></div>
+    <h1 id="p-name">عباية دبي فخمة بيت مطرز</h1>
+    <p class="desc">عباية دبي بقماش بيت كريب فخم، تطريز يدوي على الأكمام، ثلاثة ألوان. مثالية للمناسبات والأعراس.</p>
+    <div class="price"><span class="amount" id="p-price">6 900</span><span class="unit">دج</span></div>
+    <p class="cod">+ التوصيل حسب الولاية — الدفع عند الاستلام</p>
+    <div class="trust">
+      <span>✓ إرجاع خلال 7 أيام</span><span>✓ توصيل 58 ولاية</span><span>✓ دفع عند الاستلام</span>
+    </div>
+    <button class="btn" id="to-order" onclick="goOrder()">اطلب الآن — خطوة واحدة</button>
+
+    <!-- order form (appears in place; still "1 page" for the buyer) -->
+    <div id="order-form" class="hidden">
+      <div class="steps"><div class="on"></div><div></div></div>
+      <div class="card" style="margin-top:14px">
+        <h1 style="font-size:16px">معلومات التوصيل</h1>
+        <label>الاسم الكامل</label>
+        <input id="f-name" autocomplete="name" placeholder="مثال: أمينة بلقاسم">
+        <label>رقم الهاتف</label>
+        <input id="f-phone" inputmode="numeric" autocomplete="tel" placeholder="06 XX XX XX XX" maxlength="10">
+        <div class="err" id="f-err"></div>
+        <div class="row">
+          <div>
+            <label>الولاية</label>
+            <select id="f-wilaya" onchange="wilayaChanged()"><option value="">اختر…</option></select>
+          </div>
+          <div>
+            <label>طريقة التوصيل</label>
+            <select id="f-mode">
+              <option value="home">للمنزل</option>
+              <option value="desk">مكتب التوصيل</option>
+            </select>
+          </div>
+        </div>
+        <label>العنوان (اختياري)</label>
+        <input id="f-address" autocomplete="street-address" placeholder="الحي، الشارع…">
+        <div class="total"><span>الإجمالي مع التوصيل</span><span class="amount" id="f-total">—</span></div>
+        <button class="btn" onclick="submitOrder()">تأكيد الطلب</button>
+        <p style="font-size:11px;color:var(--ink-2);margin-top:10px;text-align:center">
+          بتأكيدك للطلب توافق على شروط الاستخدام وسياسة الإرجاع.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ══════ PAGE 2: order created → confirm (one tap) ══════ -->
+  <main id="page-created" class="hidden">
+    <div class="card ok-box">
+      <div class="big">📦</div>
+      <h2>تم تسجيل طلبك!</h2>
+      <p>رقم التتبع: <b id="c-token">—</b></p>
+      <p style="margin-top:12px">خطوة أخيرة: أكّد طلبك حتى نجهّز الشحن فوراً</p>
+      <div style="margin-top:18px">
+        <button class="btn" onclick="confirmOrder(this)">أؤكد طلبي ✓</button>
+      </div>
+      <div class="err" id="c-err"></div>
+    </div>
+    <div class="card">
+      <h1 style="font-size:15px">تتبع الطلب</h1>
+      <p class="desc" id="c-status">حالة الطلب: بانتظار التأكيد</p>
+      <button class="btn whatsapp" onclick="copyLink()">نسخ رابط التتبع</button>
+    </div>
+  </main>
+
+  <!-- ══════ PAGE 3: confirmed / track (/t/:token) ══════ -->
+  <main id="page-track" class="hidden">
+    <div class="card ok-box">
+      <div class="big" id="t-icon">✅</div>
+      <h2 id="t-title">تم تأكيد طلبك</h2>
+      <p id="t-sub" class="desc">سيتم الشحن خلال 48 ساعة والتوصيل خلال 2-4 أيام</p>
+    </div>
+    <div class="card">
+      <h1 style="font-size:15px">مراحل الطلب</h1>
+      <div id="t-steps" style="display:flex;flex-direction:column;gap:2px;margin-top:10px"></div>
+    </div>
+    <button class="btn" style="margin-top:4px" onclick="location.reload()">تحديث الحالة</button>
+  </main>
+
+  <!-- ══════ PAGE 4: mini-store (#/store/:slug) ══════ -->
+  <main id="page-store" class="hidden">
+    <div class="store-head">
+      <div class="store-avatar">🛍️</div>
+      <div>
+        <div class="store-name" id="st-name">متجر البائع</div>
+        <div class="store-tag" id="st-tag"></div>
+        <div class="badges" id="st-badges"></div>
+      </div>
+    </div>
+    <div class="share-row">
+      <button class="btn ghost" onclick="shareStore()">📤 مشاركة المتجر</button>
+    </div>
+    <div class="grid" id="st-grid"></div>
+    <p style="text-align:center;color:var(--ink-2);font-size:12px;margin-top:16px" id="st-visits"></p>
+  </main>
+
+  <!-- ══════ PAGE 5: reels (#/reels) ══════ -->
+  <main id="page-reels" class="hidden">
+    <div class="reel" id="reel-box">
+      <div class="ph"><span id="reel-icon">🎬</span></div>
+      <button class="open" onclick="openReelProduct()">اطلب الآن ←</button>
+      <div class="cap">
+        <div class="n" id="reel-name"></div>
+        <div class="p" id="reel-price"></div>
+        <div class="s" id="reel-store"></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;margin-bottom:10px">
+      <button class="btn" style="width:auto;padding:12px 22px" onclick="reelNext(1)">التالي ▼</button>
+    </div>
+    <p style="text-align:center;color:var(--ink-2);font-size:12px">فيديوهات المنتجات الأكثر رواجاً</p>
+  </main>
+
+  <footer>ربحي — منصة البيع بالعمولة للجزائر · <span id="seller-credit">يقدمه لك بائع موثوق</span></footer>
+</div>
+
+<script>
+"use strict";
+/* ═══════════ MOCK MODE ═══════════
+   Production: fetch('/api/product/' + slug) and POST to Supabase edge functions.
+   The slug in the URL stamps the seller at order creation (immutable). */
+var PRODUCTS = {
+  "amn-abaya": {name:"عباية دبي فخمة بيت مطرز", price:6900, delivery:{home:450, desk:350}, icon:"🧕"},
+  "amn-argan": {name:"مجموعة عناية بالبشرة أرغان", price:3500, delivery:{home:450, desk:350}, icon:"🧴"},
+  "amn-t900":  {name:"ساعة ذكية Smart Watch T900", price:5900, delivery:{home:600, desk:450}, icon:"⌚"},
+};
+var WILAYAS = [["16","الجزائر",450,350],["31","وهران",600,450],["09","البليدة",450,350],["25","قسنطينة",600,450],["19","سطيف",600,450],["06","بجاية",600,450]];
+var slug = location.pathname.split("/").pop().replace(/\.html$/,"");
+var product = PRODUCTS[slug] || PRODUCTS["amn-abaya"];
+var myOrder = null;
+
+function $(id){return document.getElementById(id)}
+function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ")}
+
+function init(){
+  document.title = product.name + " — ربحي";
+  $("p-name").textContent = product.name;
+  $("p-price").textContent = fmt(product.price);
+  var sel = $("f-wilaya");
+  WILAYAS.forEach(function(w){
+    var o = document.createElement("option");
+    o.value = w[0]; o.textContent = w[1];
+    sel.appendChild(o);
+  });
+}
+function goOrder(){ $("order-form").classList.remove("hidden"); $("to-order").classList.add("hidden"); $("order-form").scrollIntoView({behavior:"smooth"}); }
+function wilayaChanged(){
+  var w = WILAYAS.find(function(x){return x[0]===$("f-wilaya").value});
+  var d = w ? ($("f-mode").value==="desk"?w[3]:w[2]) : null;
+  $("f-total").textContent = d ? fmt(product.price + d) + " دج" : "—";
+}
+function err(msg){ var e=$("f-err"); e.textContent=msg; e.style.display="block"; }
+
+function submitOrder(){
+  var name=$("f-name").value.trim(), phone=$("f-phone").value.replace(/\D/g,"");
+  if(name.length<2) return err("اكتب اسمك الكامل من فضلك");
+  if(!/^0[567]\d{8}$/.test(phone)) return err("رقم الهاتف غير صحيح (مثال: 0661234567)");
+  if(!$("f-wilaya").value) return err("اختر الولاية");
+  var w = WILAYAS.find(function(x){return x[0]===$("f-wilaya").value});
+  var d = $("f-mode").value==="desk"?w[3]:w[2];
+  // production: POST order-create edge fn (source=link, tracked_link_slug=slug)
+  myOrder = {token:"t"+Math.random().toString(36).slice(2,10), total:product.price+d};
+  $("c-token").textContent = myOrder.token;
+  switchPage("created");
+}
+function confirmOrder(btn){
+  // production: POST order-confirm {public_token} — Level A, one tap
+  btn.disabled=true; btn.textContent="جاري التأكيد…";
+  setTimeout(function(){
+    // risk-based auto-confirm: low-risk repeat buyers skip this screen entirely
+    $("t-sub").textContent = "تم استلام تأكيدك ✓ سيُشحن طلبك خلال 48 ساعة";
+    track("confirmed");
+  },600);
+}
+function copyLink(){
+  navigator.clipboard && navigator.clipboard.writeText(location.origin+"/t/"+(myOrder?myOrder.token:"t123"));
+  event.target.textContent="تم النسخ ✓";
+}
+var PAGES = ["product","created","track","store","reels"];
+function switchPage(p){
+  PAGES.forEach(function(x){$("page-"+x).classList.toggle("hidden", x!==p)});
+  window.scrollTo(0,0);
+}
+var TRACK_STEPS = [
+  ["pending","بانتظار تأكيد المشتري","🕓"],
+  ["confirmed","تم التأكيد — في انتظار التسليم للموصّل","📦"],
+  ["shipped","في الطريق إليك","🚚"],
+  ["delivered","تم التوصيل — ادفع عند الاستلام","🏠"],
+];
+function track(status){
+  switchPage("track");
+  var idx = TRACK_STEPS.findIndex(function(s){return s[0]===status});
+  $("t-icon").textContent = TRACK_STEPS[idx][2];
+  $("t-title").textContent = TRACK_STEPS[idx][1];
+  var box=$("t-steps"); box.innerHTML="";
+  TRACK_STEPS.slice(0, idx+1).forEach(function(s,i){
+    var d=document.createElement("div");
+    d.style.cssText="display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;"+(i===idx?"font-weight:800;color:var(--green-dark)":"color:var(--ink-2)");
+    d.innerHTML='<span>'+s[2]+'</span><span>'+s[1]+'</span>';
+    box.appendChild(d);
+  });
+  if(status==="confirmed"){$("t-title").textContent="تم تأكيد طلبك"}
+}
+/* ═══════════ PHASE-3: mini-stores + reels (mock; production: store_front() /
+   reels_feed() RPCs, referral_click() on /r/:code) ═══════════ */
+var STORES = {
+  "امين-seller-dz": { // mock slug; production: seller slug from mini_stores
+    name:"أمين - Seller DZ", tag:"الأصالة والجودة في كل قطعة",
+    badges:["موثوق ✓","توصيل 58 ولاية"],
+    visits:128,
+    products:["amn-abaya","amn-argan","amn-t900"]
+  },
+  "amn": {name:"أمين - Seller DZ", tag:"الأصالة والجودة في كل قطعة",
+          badges:["موثوق ✓"], visits:128, products:["amn-abaya","amn-t900","amn-argan"]}
+};
+var ICONS = {"amn-abaya":"🧕","amn-argan":"🧴","amn-t900":"⌚"};
+var REELS = [
+  {slug:"amn-abaya", name:"عباية دبي فخمة بيت مطرز", price:6900, store:"متجر الأناقة", icon:"🧕"},
+  {slug:"amn-t900",  name:"ساعة ذكية Smart Watch T900", price:5900, store:"DzTech Store", icon:"⌚"},
+  {slug:"amn-argan", name:"مجموعة عناية بالبشرة أرغان", price:3500, store:"DzTech Store", icon:"🧴"},
+];
+var reelIdx = 0;
+
+function hashRoute(){
+  var h = location.hash.replace(/^#\/?(\w*)/,"$1") || "";
+  var rest = location.hash.split("/").slice(2).join("/");
+  if(h === "store") return {page:"store", arg:rest};
+  if(h === "reels") return {page:"reels", arg:null};
+  if(h === "r")     return {page:"ref", arg:rest};
+  return {page:"product", arg:null};
+}
+function renderStore(slug){
+  var st = STORES[slug] || STORES["amn"];
+  $("st-name").textContent = st.name;
+  $("st-tag").textContent = st.tag;
+  $("st-visits").textContent = "👋 " + st.visits + " زيارة";
+  var b = $("st-badges"); b.innerHTML = "";
+  st.badges.forEach(function(t){
+    var el = document.createElement("span"); el.className="badge"; el.textContent=t; b.appendChild(el);
+  });
+  var g = $("st-grid"); g.innerHTML = "";
+  st.products.forEach(function(sl){
+    var pr = PRODUCTS[sl]; if(!pr) return;
+    var a = document.createElement("a");
+    a.className = "tile";
+    a.href = "#/" + sl; // production: product page by slug
+    a.innerHTML = '<div class="ph"><span>'+(ICONS[sl]||"📦")+'</span><span class="vtag">فيديو ✓</span></div>'
+      + '<div class="b"><div class="n">'+pr.name+'</div><div class="p">'+fmt(pr.price)+' دج</div></div>';
+    g.appendChild(a);
+  });
+  switchPage("store");
+}
+function shareStore(){
+  var url = location.origin + "/#/" + "store/" + "amn";
+  if(navigator.share){ navigator.share({title:document.title, url:url}); }
+  else { navigator.clipboard && navigator.clipboard.writeText(url); }
+}
+function renderReels(){
+  showReel(reelIdx);
+  switchPage("reels");
+}
+function showReel(i){
+  var r = REELS[i % REELS.length];
+  reelIdx = i % REELS.length;
+  $("reel-icon").textContent = r.icon;
+  $("reel-name").textContent = r.name;
+  $("reel-price").textContent = fmt(r.price) + " دج — الدفع عند الاستلام";
+  $("reel-store").textContent = "من " + r.store;
+}
+function reelNext(d){ showReel(reelIdx + d); }
+function openReelProduct(){
+  var r = REELS[reelIdx];
+  product = PRODUCTS[r.slug] || product;
+  $("order-form").classList.add("hidden"); $("to-order").classList.remove("hidden");
+  location.hash = ""; init(); switchPage("product");
+}
+function handleRoute(){
+  var rt = hashRoute();
+  if(rt.page === "store"){ renderStore(rt.arg); return; }
+  if(rt.page === "reels"){ renderReels(); return; }
+  if(rt.page === "ref"){
+    // production: POST referral_click(code) → then land on the referrer's store
+    location.hash = "#/store/amn"; return;
+  }
+  init(); switchPage("product");
+}
+window.addEventListener("hashchange", handleRoute);
+// route: /t/:token → tracking page (no login, public_token is the capability)
+if(location.pathname.indexOf("/t/")===0 || location.pathname.indexOf("/c/")===0){
+  init(); track("confirmed"); // mock: show a confirmed order
+} else if(location.hash.indexOf("#/store/")===0 || location.hash.indexOf("#/reels")===0 || location.hash.indexOf("#/r/")===0){
+  handleRoute();
+} else { init(); }
+</script>
+</body>
+</html>

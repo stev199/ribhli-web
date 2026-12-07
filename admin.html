@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ربحي — لوحة الإدارة</title>
+<style>
+:root{
+  --green:#0E7A4F;--green-dark:#095C3B;--green-light:#DCF2E7;
+  --amber:#F5A623;--amber-dark:#B45309;--amber-light:#FDF3E3;
+  --danger:#C62F2F;--danger-light:#FDE8E8;
+  --bg:#101410;--card:#1A201B;--card-2:#22312A;--ink:#EFF2EE;--ink-2:#A6ADA6;--line:#2A322C;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Cairo","Tajawal","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 0 18px;flex-wrap:wrap;gap:10px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo .mark{width:40px;height:40px;border-radius:12px;background:var(--green);display:grid;place-items:center;font-weight:800;font-size:17px;color:#fff}
+h1{font-size:18px;font-weight:800}
+h1 small{display:block;font-size:11px;color:var(--ink-2);font-weight:600}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink-2);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.tab.on{background:var(--green);border-color:var(--green);color:#fff}
+h2{font-size:15px;font-weight:800;margin:4px 0 12px;display:flex;align-items:center;gap:8px}
+h2 .pill{font-size:11px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--amber-light);color:var(--amber-dark)}
+.grid{display:grid;gap:12px}
+@media(min-width:720px){.g2{grid-template-columns:1fr 1fr}.g4{grid-template-columns:repeat(4,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.stat .v{font-size:26px;font-weight:900}
+.stat .l{font-size:12px;color:var(--ink-2)}
+.stat .d{font-size:11px;font-weight:700;margin-top:4px}
+.up{color:#4CC38A}.down{color:#FF6B6B}
+
+/* ── usage guard card ── */
+.guard{grid-column:1/-1}
+.gauges{display:grid;gap:14px;margin-top:14px}
+@media(min-width:720px){.gauges{grid-template-columns:repeat(2,1fr)}}
+.gauge .top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.gauge .name{font-weight:700}
+.gauge .val{color:var(--ink-2);font-size:12px}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px;background:var(--green);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.bar.warn i{background:var(--amber)}
+.bar.crit i{background:var(--danger);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.55}}
+.legend{display:flex;gap:16px;font-size:11px;color:var(--ink-2);margin-top:12px;flex-wrap:wrap}
+.legend b{color:var(--ink)}
+.note{font-size:12px;color:var(--ink-2);margin-top:10px}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:start;color:var(--ink-2);font-size:11px;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:10px 6px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 10px;border-radius:999px}
+.badge.ok{background:var(--green-light);color:var(--green-dark)}
+.badge.warn{background:var(--amber-light);color:var(--amber-dark)}
+.badge.bad{background:var(--danger-light);color:var(--danger)}
+.badge.info{background:#E3EEF8;color:#1D6FB8}
+.actions{display:flex;gap:8px}
+button.act{font:inherit;font-size:12px;font-weight:700;border-radius:9px;padding:6px 14px;cursor:pointer;border:1px solid var(--line);background:var(--card-2);color:var(--ink)}
+button.act.primary{background:var(--green);border-color:var(--green);color:#fff}
+button.act.danger{background:transparent;border-color:var(--danger);color:#FF9B9B}
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.kv:last-child{border-bottom:0}
+.kv span:first-child{color:var(--ink-2)}
+.toast{position:fixed;bottom:18px;inset-inline-start:50%;transform:translateX(50%);background:var(--green);color:#fff;padding:11px 22px;border-radius:999px;font-size:13px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <div class="mark">ر</div>
+      <h1>لوحة إدارة ربحي<small>Admin dashboard — sub-role: super</small></h1>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab on" data-t="overview">نظرة عامة</button>
+      <button class="tab" data-t="orders">الطلبات</button>
+      <button class="tab" data-t="withdrawals">السحوبات</button>
+      <button class="tab" data-t="fraud">الاحتيال</button>
+      <button class="tab" data-t="moderation">الإشراف</button>
+    </nav>
+  </header>
+
+  <!-- ═══ OVERVIEW: usage guard + KPIs ═══ -->
+  <section id="t-overview" class="grid g2">
+    <div class="card guard">
+      <h2>🛡️ مراقبة الاستهلاك (Free Tier) <span class="pill">تحديث كل ساعة</span></h2>
+      <div class="gauges" id="gauges"></div>
+      <div class="legend">
+        <span><b>أخضر</b> &lt; 70%</span><span><b>أصفر</b> ≥ 70% تحذير</span><span><b>أحمر</b> ≥ 90% خطر</span>
+      </div>
+      <p class="note" id="guard-note">—</p>
+    </div>
+    <div class="card">
+      <h2>📈 مؤشرات المنصة (30 يوم)</h2>
+      <div class="grid g4" style="gap:10px">
+        <div class="stat"><div class="v">1 284</div><div class="l">طلبات</div><div class="d up">+18%</div></div>
+        <div class="stat"><div class="v">6.9M</div><div class="l">GMV (دج)</div><div class="d up">+24%</div></div>
+        <div class="stat"><div class="v">212K</div><div class="l">عمولات (دج)</div><div class="d up">+21%</div></div>
+        <div class="stat"><div class="v">4.1%</div><div class="l">نسبة الرفض</div><div class="d down">-0.8%</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>⚖️ قيود التشغيل</h2>
+      <div class="kv"><span>FUNDS_MODE</span><b>PLATFORM_COLLECTS</b></div>
+      <div class="kv"><span>عمولة المنصة</span><b>5% من هامش البائع</b></div>
+      <div class="kv"><span>مهلة الإرجاع</span><b>7 أيام (14 لصاحب بضاعة جديد)</b></div>
+      <div class="kv"><span>وضع تأكيد آلي (واتساب مدفوع)</span><b>معطّل</b></div>
+      <div class="kv"><span>التوصيل الذاتي (SELF)</span><b>معطّل — feature flag</b></div>
+      <div class="kv"><span>حد السحب الأدنى</span><b>2 000 دج</b></div>
+    </div>
+    <div class="card">
+      <h2>🧾 آخر قرارات مالية</h2>
+      <div class="kv"><span>سحب #1042 — أمين ستور</span><b>16 150 دج · مدفوع</b></div>
+      <div class="kv"><span>سحب #1041 — DzTech</span><b>48 200 دج · مدفوع</b></div>
+      <div class="kv"><span>سحب #1040 — بيت المرح</span><b>9 800 دج · قيد المراجعة</b></div>
+    </div>
+  </section>
+
+  <!-- ═══ ORDERS ═══ -->
+  <section id="t-orders" class="hidden card">
+    <h2>🚚 الطلبات الأخيرة <span class="pill" id="orders-count"></span></h2>
+    <div style="overflow-x:auto">
+      <table id="orders-table">
+        <thead><tr><th>الطلب</th><th>المنتج</th><th>البائع</th><th>المشتري</th><th>المبلغ</th><th>الولاية</th><th>التأكيد</th><th>الحالة</th><th>إجراء</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note">إجراء "تجاوز يدوي" متاح فقط للطيار المبكر (pilot) ويُسجَّل في audit_log مع السبب. الحالة النهائية تأتي دائماً من مزوّد التوصيل.</p>
+  </section>
+
+  <!-- ═══ WITHDRAWALS ═══ -->
+  <section id="t-withdrawals" class="hidden card">
+    <h2>💳 طلبات السحب</h2>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>المستخدم</th><th>المبلغ</th><th>طريقة الدفع</th><th>تحقق الهوية</th><th>الحالة</th><th>إجراء</th></tr></thead>
+        <tbody id="wd-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══ FRAUD ═══ -->
+  <section id="t-fraud" class="hidden card">
+    <h2>🕵️ إشارات الاحتيال</h2>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>الإشارة</th><th>النوع</th><th>البائع</th><th>التفاصيل</th><th>الحالة</th></tr></thead>
+        <tbody id="fraud-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══ MODERATION ═══ -->
+  <section id="t-moderation" class="hidden card">
+    <h2>🛡️ رسائل مؤشرَّة (rule-based)</h2>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>الرسالة (مقنَّعة)</th><th>القاعدة</th><th>القرار</th></tr></thead>
+        <tbody id="mod-body"></tbody>
+      </table>
+    </div>
+    <p class="note">كل قرار يُغذّي مجموعة بيانات مصنّفة لتحسين القواعد. قراءة المحادثات الكاملة تتطلب سبباً مسجلاً (sub-role: moderation فقط).</p>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ═══════════ MOCK MODE ═══════════
+   Production: Supabase queries with admin session + RLS (admin_users sub-roles);
+   usage metrics come from the usage_metrics table filled by the hourly cron. */
+
+var USAGE = [
+  {name:"حجم قاعدة البيانات", used:186, limit:500, unit:"ميغابايت"},
+  {name:"مساحة التخزين (R2)", used:2.1, limit:10, unit:"غيغابايت"},
+  {name:"استهلاك النطاق", used:1.8, limit:5, unit:"غيغابايت"},
+  {name:"استدعاءات الدوال (شهرياً)", used:84213, limit:500000, unit:"استدعاء"},
+];
+
+var ORDERS = [
+  {id:"ORD-1001", product:"عباية دبي فخمة", seller:"أمين ستور", buyer:"أمينة ب.", amt:6950, wilaya:"الجزائر", method:"A (رابط)", ev:"a", status:"delivered"},
+  {id:"ORD-1002", product:"ساعة T900", seller:"Karim Shop", buyer:"محمد ب.", amt:6500, wilaya:"وهران", method:"A (واتساب)", ev:"a", status:"shipped"},
+  {id:"ORD-1003", product:"مجموعة أرغان", seller:"أمين ستور", buyer:"سارة م.", amt:3950, wilaya:"سطيف", method:"C (بائع)", ev:"c", status:"confirmed"},
+  {id:"ORD-1004", product:"مفارش قطن", seller:"Karim Shop", buyer:"فاطمة ز.", amt:9400, wilaya:"قسنطينة", method:"A (رابط)", ev:"a", status:"pending"},
+  {id:"ORD-1005", product:"سماعات TWS", seller:"أمين ستور", buyer:"ياسين ع.", amt:2550, wilaya:"البليدة", method:"—", ev:"—", status:"cancelled"},
+];
+
+var WITHDRAWALS = [
+  {user:"أمين ستور", amt:16150, method:"CCP 00123…45", verified:true, status:"pending"},
+  {user:"DzTech Store", amt:48200, method:"BaridiMob 007…9", verified:true, status:"pending"},
+  {user:"بيت المرح", amt:9800, method:"RIB 007…", verified:false, status:"pending"},
+];
+
+var FRAUD = [
+  {flag:"طلب مكرر", type:"dup_order", seller:"Karim Shop", details:"نفس هاتف المشتري + المنتج خلال 24س", state:"open"},
+  {flag:"سرعة تأكيد غير طبيعية", type:"fast_confirm", seller:"بائع جديد", details:"تأكيد C بعد 40 ثانية من الإنشاء ×3", state:"open"},
+  {flag:"هاتف مشترك", type:"shared_phone", seller:"بائع جديد", details:"هاتف مشتري = هاتف بائع آخر (محاولة)", state:"resolved"},
+];
+
+var MODERATION = [
+  {msg:"تواصل معي على •••••• واتساب", rule:"phone + keyword", state:"masked"},
+  {msg:"السعر أرخص عندي، زور متجري ••••••", rule:"url", state:"masked"},
+  {msg:"أرسلت لك الإيصال في الرسالة", rule:"—", state:"ok"},
+];
+
+function $(id){return document.getElementById(id)}
+function fmt(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g," ")}
+
+/* ═══════════ LIVE MODE (phase-4) ═══════════
+   With SUPABASE_URL + key configured (⚙ button), the console reads/writes
+   through the admin RPCs (migration 0014). Without them it falls back to
+   the mock data above so the page still demos offline. */
+var LIVE = {
+  url: localStorage.getItem("ribhli_admin_url") || "",
+  key: localStorage.getItem("ribhli_admin_key") || "",
+  get on(){ return !!(this.url && this.key) }
+};
+function rpc(fn, params){
+  var q = Object.keys(params||{}).map(function(k){
+    return k + "=" + encodeURIComponent(JSON.stringify(params[k]));
+  }).join("&");
+  return fetch(LIVE.url + "/rest/v1/rpc/" + fn + (q ? "?" + q : ""), {
+    method: "POST",
+    headers: { "apikey": LIVE.key, "Authorization": "Bearer " + LIVE.key,
+               "Content-Type": "application/json", "Accept": "application/json" }
+  }).then(function(r){
+    if(!r.ok) throw new Error(fn + " → HTTP " + r.status);
+    return r.json();
+  });
+}
+
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},1800)}
+
+/* ── usage guard ── */
+/* ═══════════ live-mode state + loaders (phase-4) ═══════════ */
+var LIVE_WD = [], LIVE_FRAUD = [], LIVE_ADMIN_ID = null;
+
+function fraudReview(id, decision){
+  return rpc("admin_fraud_review", {p_flag_id: id, p_decision: decision})
+    .then(function(res){
+      if(res && res.error) return toast("خطأ: " + res.error);
+      toast(decision === "confirmed" ? "تم تأكيد المخالفة + ضربة ✓" : "تم وسمها كإنذار خاطئ ✓");
+      loadFraud();
+    })
+    .catch(function(e){ toast("تعذر الاتصال: " + e.message) });
+}
+function modReview(kind){
+  toast(kind === "strike" ? "تم إنذار المستخدم + ضربة (strike)" : "تم وسمها كإنذار خاطئ");
+}
+function loadFraud(){
+  if(!LIVE.on) return renderFraud();
+  rpc("admin_queue_fraud", {p_limit: 50}).then(function(rows){
+    LIVE_FRAUD = (rows||[]).map(function(r){
+      return {id: r.id, flag: r.flag, type: r.flag, seller: r.seller_name || "—",
+              details: (r.details && (r.details.note || r.flag)) || "—",
+              state: "open"};
+    });
+    renderFraud();
+  }).catch(function(e){ toast("قراءة المخالفات فشلت: " + e.message); renderFraud(); });
+}
+/* decide(): live mode → withdrawal_decide(id, admin, status, note); mock → local flip */
+function decide(i, status){
+  if(LIVE.on){
+    var w = LIVE_WD[i];
+    if(!w) return;
+    return rpc("withdrawal_decide", {p_withdrawal_id: w.id, p_admin_id: null,
+                              p_status: status, p_note: "console"})
+      .then(function(res){
+        if(res && res.error) return toast("خطأ: " + res.error);
+        toast(status === "approved" ? "تمت الموافقة ✓" : "تم الرفض");
+        loadWithdrawals();
+      })
+      .catch(function(e){ toast("تعذر الاتصال: " + e.message) });
+  }
+  WITHDRAWALS[i].status = status;
+  renderWithdrawals();
+  toast(status === "approved" ? "تمت الموافقة ✓ (محلي)" : "تم الرفض (محلي)");
+}
+
+function loadWithdrawals(){
+  if(!LIVE.on) return renderWithdrawals();
+  rpc("admin_queue_withdrawals", {p_limit: 50}).then(function(rows){
+    LIVE_WD = rows || [];
+    WITHDRAWALS = LIVE_WD.map(function(w){
+      return {user: w.seller_name, amt: w.amount, method: "—", verified: true, status: "pending"};
+    });
+    renderWithdrawals();
+  }).catch(function(e){ toast("قراءة السحوبات فشلت: " + e.message); renderWithdrawals(); });
+}
+
+function renderGuard(){
+  var box=$("gauges"); box.innerHTML="";
+  var worst=0;
+  USAGE.forEach(function(u){
+    var pct = Math.round(u.used/u.limit*1000)/10;
+    worst = Math.max(worst, pct);
+    var cls = pct>=90?"crit":pct>=70?"warn":"";
+    var g=document.createElement("div");
+    g.className="gauge";
+    g.innerHTML =
+      '<div class="top"><span class="name">'+u.name+'</span>'+
+      '<span class="val">'+fmt(u.used)+' / '+fmt(u.limit)+' '+u.unit+' — '+pct+'%</span></div>'+
+      '<div class="bar '+cls+'"><i style="width:'+Math.min(pct,100)+'%"></i></div>';
+    box.appendChild(g);
+  });
+  $("guard-note").textContent = worst>=90
+    ? "⚠️ خطر: أحد الموارد تجاوز 90% — راجع خطة الترقية في COSTS.md (Supabase Pro ‎$25/شهر أو R2 مدفوع)."
+    : worst>=70
+    ? "⚠️ تحذير: استهلاك يقترب من الحد المجاني — فعّل التنظيف (media-gc) وراقب النمو."
+    : "✓ كل الموارد داخل الحدود المجانية. سعة الطيار الحالي كافية (~500 مستخدم نشط).";
+}
+
+/* ── orders ── */
+var STATUS_AR = {delivered:"وصل", shipped:"في الطريق", confirmed:"مؤكد", pending:"بانتظار", cancelled:"ملغى"};
+function statusBadge(s){
+  var cls = s==="delivered"?"ok":(s==="cancelled"?"bad":"info");
+  return '<span class="badge '+cls+'">'+STATUS_AR[s]+'</span>';
+}
+function renderOrders(){
+  var b=$("orders-table").querySelector("tbody"); b.innerHTML="";
+  ORDERS.forEach(function(o){
+    var tr=document.createElement("tr");
+    tr.innerHTML='<td><b>'+o.id+'</b></td><td>'+o.product+'</td><td>'+o.seller+'</td><td>'+o.buyer+'</td>'+
+      '<td>'+fmt(o.amt)+' دج</td><td>'+o.wilaya+'</td>'+
+      '<td><span class="badge '+(o.ev==="c"?"warn":"ok")+'">'+o.method+'</span></td>'+
+      '<td>'+statusBadge(o.status)+'</td>'+
+      '<td class="actions"><button class="act" onclick="toast(\'تم تسجيل التجاوز اليدوي في audit_log\')">تجاوز يدوي</button></td>';
+    b.appendChild(tr);
+  });
+  $("orders-count").textContent = ORDERS.length + " طلب";
+}
+
+function renderWithdrawals(){
+  var b=$("wd-body"); b.innerHTML="";
+  WITHDRAWALS.forEach(function(w,i){
+    var tr=document.createElement("tr");
+    tr.innerHTML='<td><b>'+w.user+'</b></td><td>'+fmt(w.amt)+' دج</td><td>'+w.method+'</td>'+
+      '<td>'+(w.verified?'<span class="badge ok">موثّق</span>':'<span class="badge warn">بانتظار التوثيق</span>')+'</td>'+
+      '<td><span class="badge info">قيد المراجعة</span></td>'+
+      '<td class="actions">'+
+      (w.verified
+        ? '<button class="act primary" onclick="decide('+i+',\'approved\')">موافقة</button><button class="act danger" onclick="decide('+i+',\'rejected\')">رفض</button>'
+        : '<button class="act" disabled style="opacity:.4">يتطلب توثيق الهوية أولاً</button>')+
+      '</td>';
+    b.appendChild(tr);
+  });
+}
+function renderFraud(){
+  var b=$("fraud-body"); b.innerHTML="";
+  (LIVE.on ? LIVE_FRAUD : FRAUD).forEach(function(f, i){
+    var tr=document.createElement("tr");
+    tr.innerHTML='<td><b>'+f.flag+'</b></td><td>'+(f.type||'')+'</td><td>'+f.seller+'</td><td>'+f.details+'</td>'+
+      '<td>'+(f.state==="open"
+        ? (LIVE.on
+            ? '<button class="act danger" onclick="fraudReview(\''+f.id+'\',\'confirmed\')">تأكيد + ضربة</button> <button class="act" onclick="fraudReview(\''+f.id+'\',\'cleared\')">خطأ</button>'
+            : '<span class="badge warn">مفتوح</span>')
+        : '<span class="badge ok">معالج</span>')+'</td>';
+    b.appendChild(tr);
+  });
+}
+function renderMod(){
+  var b=$("mod-body"); b.innerHTML="";
+  MODERATION.forEach(function(m){
+    var tr=document.createElement("tr");
+    tr.innerHTML='<td dir="rtl">'+m.msg+'</td><td>'+m.rule+'</td>'+
+      '<td class="actions">'+
+      (m.state==="masked"
+        ? '<button class="act danger" onclick="modReview(\'strike\')">مخالفة</button><button class="act" onclick="modReview(\'clear\')">خطأ</button>'
+        : '<span class="badge ok">سليمة</span>')+'</td>';
+    b.appendChild(tr);
+  });
+}
+
+/* tabs */
+$("tabs").addEventListener("click", function(e){
+  var t=e.target.closest(".tab"); if(!t) return;
+  document.querySelectorAll(".tab").forEach(function(x){x.classList.toggle("on",x===t)});
+  ["overview","orders","withdrawals","fraud","moderation"].forEach(function(id){
+    $("t-"+id).classList.toggle("hidden", id!==t.dataset.t);
+  });
+});
+
+renderGuard(); renderOrders(); renderWithdrawals(); renderFraud(); renderMod();
+
+/* ═══════════ phase-4: live banner + blacklist card ═══════════ */
+(function phase4(){
+  var banner = document.createElement("div");
+  banner.style.cssText = "padding:10px 14px;border-radius:10px;font-size:13px;margin:0 0 12px";
+  if(LIVE.on){
+    banner.style.background = "#DCF2E7"; banner.style.color = "#095C3B";
+    banner.textContent = "🟢 الوضع المتصل — يقرأ ويكتب عبر admin RPCs (0014)";
+    setTimeout(function(){ loadFraud(); loadWithdrawals(); }, 0);
+  } else {
+    banner.style.background = "#FFF4E0"; banner.style.color = "#8A5A00";
+    banner.textContent = "🟡 وضع العرض التجريبي (بيانات وهمية) — اضغط زر الإعدادات ⚙ أعلى الصفحة وأدخل رابط Supabase والمفتاح لتفعيل الوضع المتصل";
+  }
+  var h = document.querySelector("header") || document.body.firstChild;
+  h.insertAdjacentElement("afterend", banner);
+
+  // ⚙ settings button → dialog for Supabase URL + key (non-dev setup)
+  var gear = document.createElement("button");
+  gear.textContent = "⚙ الإعدادات";
+  gear.style.cssText = "margin-left:auto;cursor:pointer;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;border-radius:9px;padding:7px 12px;font:inherit;font-size:13px";
+  gear.addEventListener("click", function(){
+    var dlg = document.createElement("div");
+    dlg.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:99";
+    dlg.innerHTML =
+      '<div style="background:#fff;color:#111;max-width:420px;width:92%;padding:22px;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.3)">' +
+      '<h3 style="margin:0 0 6px">ربط الوضع المتصل</h3>' +
+      '<p style="margin:0 0 14px;font-size:13px;color:#555">أدخل رابط مشروع Supabase والمفتاح العام (anon). يُحفظ في هذا المتصفح فقط. للحذف: أفرغ الحقلين واحفظ.</p>' +
+      '<input id="cfg-url" placeholder="https://xxxx.supabase.co" value="' + (LIVE.url || "").replace(/"/g, "&quot;") + '" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #ccc;border-radius:9px;font:inherit;margin-bottom:8px">' +
+      '<input id="cfg-key" placeholder="anon key (eyJ…)" value="' + (LIVE.key || "").replace(/"/g, "&quot;") + '" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #ccc;border-radius:9px;font:inherit;margin-bottom:14px">' +
+      '<div style="display:flex;gap:8px;justify-content:flex-end">' +
+      '<button id="cfg-cancel" style="padding:9px 14px;border:none;border-radius:9px;background:#eee;cursor:pointer;font:inherit">إلغاء</button>' +
+      '<button id="cfg-save" style="padding:9px 14px;border:none;border-radius:9px;background:#095C3B;color:#fff;cursor:pointer;font:inherit">حفظ وإعادة تحميل</button>' +
+      '</div></div>';
+    document.body.appendChild(dlg);
+    dlg.addEventListener("click", function(e){ if(e.target === dlg) dlg.remove(); });
+    $("cfg-cancel").addEventListener("click", function(){ dlg.remove(); });
+    $("cfg-save").addEventListener("click", function(){
+      var u = $("cfg-url").value.trim(), k = $("cfg-key").value.trim();
+      if(u && k){ localStorage.setItem("ribhli_admin_url", u); localStorage.setItem("ribhli_admin_key", k); }
+      else { localStorage.removeItem("ribhli_admin_url"); localStorage.removeItem("ribhli_admin_key"); }
+      location.reload();
+    });
+  });
+  var headerInner = h && h.querySelector ? h : null;
+  (h.querySelector("div") || h).appendChild(gear);
+
+  // blacklist card → appended to the fraud tab
+  var card = document.createElement("div");
+  card.className = "card";
+  card.style.marginTop = "14px";
+  card.innerHTML =
+    '<h3>القائمة السوداء للهواتف</h3>' +
+    '<div style="display:flex;gap:8px;margin:10px 0">' +
+    '<input id="bl-phone" inputmode="numeric" placeholder="06XXXXXXXX" maxlength="10" style="flex:1;padding:9px 12px;border:1px solid var(--line,#ddd);border-radius:9px;font:inherit">' +
+    '<input id="bl-reason" placeholder="السبب" style="flex:1;padding:9px 12px;border:1px solid var(--line,#ddd);border-radius:9px;font:inherit">' +
+    '<button class="act danger" id="bl-add">إضافة</button></div>' +
+    '<div id="bl-list" style="font-size:13px;color:#666">—</div>';
+  var fraudSec = document.getElementById("t-fraud");
+  if(fraudSec) fraudSec.appendChild(card);
+
+  $("bl-add").addEventListener("click", function(){
+    var phone = $("bl-phone").value.replace(/\D/g,"");
+    var reason = $("bl-reason").value.trim() || "بدون سبب";
+    if(!/^0[567]\d{8}$/.test(phone)) return toast("رقم غير صحيح (06/07…)");
+    if(LIVE.on){
+      rpc("admin_blacklist_add", {p_phone: phone, p_reason: reason})
+        .then(function(res){
+          if(res && res.error) return toast("خطأ: " + res.error);
+          toast("أُضيف للقائمة السوداء ✓");
+          $("bl-phone").value = ""; $("bl-reason").value = "";
+        })
+        .catch(function(e){ toast("تعذر الاتصال: " + e.message) });
+    } else {
+      toast("وضع العرض: " + phone + " → " + reason + " (محلي)");
+    }
+  });
+})();
+</script>
+</body>
+</html>
