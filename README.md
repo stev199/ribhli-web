@@ -11,3 +11,10 @@ private repo `stev199/ribhli` — this repo only publishes the two public pages.
 
 Both pages are self-contained single HTML files (inline CSS/JS, no build step,
 no backend calls unless a Supabase project is configured in the admin console).
+
+## Android APK
+
+Built on GitHub Actions from the private source repo, published here for a
+no-login download: https://github.com/stev199/ribhli-web/releases/tag/build-latest
+(app login: any Algerian phone 05/06/07 + 8 digits, OTP code `123456` —
+demo/mock mode).
